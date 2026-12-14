@@ -4,11 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HPH webinar feedback</title>
+<link rel="stylesheet" href="./brand/hph-tokens.css">
 <meta name="claude:search" content="An interactive, mobile-first feedback survey for a two-part nonprofit AI webinar series. Respondents rate the session, describe their organization's AI use and challenges, express interest in follow-up opportunities, optionally share contact details with consent, and see an informal readiness snapshot. Includes a review toolbar for switching between the two webinar versions with simulated submissions.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f3f1ea);--mute:light-dark(#575757,#b9b6ab);--line:light-dark(#d9d6cc,#3a3a36);--soft:light-dark(#f7f5ee,#1c1c1a);--gold:#CCB00D;--goldInk:light-dark(#6b5a00,#e6cc3a);--goldSoft:light-dark(#faf4d2,#2a2610);--err:light-dark(#a1251b,#ff8a80);--ok:light-dark(#1f6b3a,#7fd49b);--focus:light-dark(#1a4fd6,#8fb0ff)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121212);--ink:light-dark(#141414,#f3f1ea);--mute:light-dark(#575757,#b9b6ab);--line:light-dark(#d9d6cc,#3a3a36);--soft:light-dark(#f7f5ee,#1c1c1a);--gold:var(--hph-gold);--goldInk:light-dark(#6b5a00,#e6cc3a);--goldSoft:light-dark(#faf4d2,#2a2610);--err:light-dark(#a1251b,#ff8a80);--ok:light-dark(#1f6b3a,#7fd49b);--focus:light-dark(#1a4fd6,#8fb0ff)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Lato,"Helvetica Neue",Arial,sans-serif;overflow-x:clip}
@@ -34,10 +35,12 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 .rt .act{border:1px solid #555;border-radius:4px}
 .rt label{display:flex;gap:6px;align-items:center;cursor:pointer;padding:4px 0}
 .rt input{width:18px;height:18px;accent-color:var(--gold)}
-header.top{background:#fff;border-bottom:1px solid #e6e2d6}
+header.top{background:var(--hph-navy);border-bottom:3px solid var(--hph-gold)}
 header.top .w{max-width:1100px;margin:auto;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;gap:12px}
 header.top img{height:60px;width:auto;display:block}
-header.top .sp{display:flex;align-items:center;gap:8px;color:#575757;font-size:13px}
+header.top .w>img{background:#fff;border-radius:3px;padding:4px;object-fit:contain}
+header.top .sp{display:flex;align-items:center;gap:8px;color:#fff;font-size:13px}
+header.top .sp img{background:#fff;border-radius:3px;padding:2px}
 header.top .sp img{height:34px}
 main{max-width:760px;margin:auto;padding:28px 16px 120px}
 .eyebrow{color:var(--goldInk);font-weight:700;font-size:15px;margin:0 0 8px}
