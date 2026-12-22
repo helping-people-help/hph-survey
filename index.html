@@ -18,6 +18,7 @@ button,input,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
+html{scroll-padding-top:16px;scroll-padding-bottom:110px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -755,7 +756,18 @@ function SurveyApp() {
   const hRef = useRef(null);
   const firstRender = useRef(true);
 
-  const set = patch => { setSt(s => ({ ...s, ...patch })); if (Object.keys(errors).length) setErrors({}); };
+  const set = patch => {
+    setSt(s => ({ ...s, ...patch }));
+    setErrors(e => {
+      if (!Object.keys(e).length) return e;
+      const n = { ...e };
+      Object.keys(patch).forEach(k => delete n[k]);
+      if (patch.challenges || patch.otherText !== undefined) delete n.otherText;
+      if (patch.emails) { delete n["email-officeHours"]; delete n["email-audit"]; }
+      if (patch.engage) FOLLOW_SERVICES.forEach(k => { if (!isInterested(patch.engage[k])) delete n["email-" + k]; });
+      return n;
+    });
+  };
   const reset = (k = surveyKey, clearSession = true) => {
     if (clearSession) SESSION.clear(k);
     setSt(fresh(k)); setScreen("welcome"); setErrors({}); setSubErr(null); setResult(null); setPayload(null); lock.current = false; setBusy(false);
@@ -795,7 +807,12 @@ function SurveyApp() {
     if (Object.keys(e).length) {
       setErrors(e);
       setAnnounce(Object.values(e).join(" "));
-      setTimeout(() => { const el = document.querySelector('[aria-invalid="true"] input, input[aria-invalid="true"]'); if (el) el.focus(); }, 30);
+      setTimeout(() => {
+        const el = document.querySelector('[aria-invalid="true"] input, input[aria-invalid="true"]');
+        if (!el) return;
+        el.focus({ preventScroll: true });
+        el.scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+      }, 30);
       return;
     }
     if (isLast) submit(); else setScreen(flow[idx + 1]);
