@@ -501,7 +501,7 @@ function buildPayload(st, survey, revision) {
 
 const SubmissionAdapter = {
   async submit(payload, { simulateFailure } = {}) {
-    if (CONFIG.environment !== "production") {
+    if (CONFIG.environment === "review") {
       // Review mode: nothing leaves the browser.
       await new Promise(r => setTimeout(r, 1100));
       if (simulateFailure) return { ok: false, error: { code: "SIMULATED_FAILURE", message: "This is a simulated connection problem." } };
