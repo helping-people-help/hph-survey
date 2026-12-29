@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="viewport" content="width=device-width, initial-scale=1"><title>HPH BH-04 isolated endpoint test runner</title><style>body{font:16px system-ui;max-width:780px;padding:24px;margin:auto;line-height:1.5}button{font:inherit;padding:12px 16px;background:#222;color:white;border:1px solid;border-radius:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#eee;padding:16px}</style><h1>BH-04: synthetic endpoint checks</h1><p>Writes synthetic records only to the isolated UAT workbook. Never enter real information. Production is not contacted. Each run creates three synthetic responses and leaves them available for reconciliation.</p><button id="run">Run seven synthetic checks</button><pre id="log" aria-live="polite"></pre><script>
+const endpoint="https://script.google.com/macros/s/AKfycbwL7kB6tCpwzqYz95XX3AnITApKDnfQKWZCNSlfEB-r5M16qWJ1mgUsAvwaByyjqV1g/exec";
+const run=document.getElementById('run'), log=document.getElementById('log');
+const response=(id,rev,engagement,followUp)=>({schema:'hph.survey.submission/v2',surveyId:'HPH-BH-SURVEY',webinarId:'HPH-AI-BH',surveyVersion:'1.1.0',environment:'uat',idempotencyKey:id,revision:rev,responses:{valueRating:4,relevanceRating:5,confidenceRating:3,adoptionStage:'experimenting',challenges:[],takeaway:'BH04 synthetic test'},engagement,followUp,consentVersion:followUp.length?'bh-email-optin-2026-12':null});
+const send=async p=>{const r=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(p),redirect:'follow'});return await r.json()};
+const say=(label,ok,result)=>log.textContent+=label+' '+(ok?'PASS':'FAIL')+' '+JSON.stringify(result)+'\n';
+run.onclick=async()=>{run.disabled=true;log.textContent='Run started '+new Date().toISOString()+'\n';try{
+const ids=[crypto.randomUUID(),crypto.randomUUID(),crypto.randomUUID()];const tag=ids[0].slice(0,8);
+let a=response(ids[0],1,{officeHours:'yes',audit:'more',risk:'yes'},[{email:'BH04-'+tag+'@EXAMPLE.INVALID',services:['officeHours','audit','risk']}]);let x=await send(a);say('1. Three-interest single contact and normalized email',x.status==='ok'&&!x.duplicate,x);
+let d=await send(a);say('2. Identical retry idempotency',d.status==='ok'&&d.duplicate&&d.submissionId===x.submissionId,d);
+let b=await send(response(ids[0],2,{officeHours:'no',audit:'no',risk:'no'},[]));say('3. Revision and consent withdrawal',b.status==='ok'&&b.updated&&b.submissionId===x.submissionId,b);
+let c=await send(response(ids[1],1,{officeHours:'more',audit:'no',risk:'no'},[{email:'bh04-nurture-'+tag+'@example.invalid',services:['officeHours']} ]));say('4. Coaching information request',c.status==='ok'&&!c.duplicate,c);
+let anon=await send(response(ids[2],1,{officeHours:'no',audit:'no',risk:'no'},[]));say('5. Anonymous response',anon.status==='ok'&&!anon.duplicate,anon);
+let bad=await send(response(crypto.randomUUID(),1,{officeHours:'no'},[{email:'bh04-rejected@example.invalid',services:['officeHours']} ]));say('6. Consent mismatch rejected',bad.status==='error'&&bad.error.code==='CONSENT',bad);
+let wrong=response(crypto.randomUUID(),1,{officeHours:'yes'},[{email:'bh04-wrong@example.invalid',services:['officeHours']}]);wrong.environment='production';let blocked=await send(wrong);say('7. Production environment blocked',blocked.status==='error',blocked);
+log.textContent+='Reconcile workbook: exactly 3 new responses, final contact count 1 (nurture), 1 coaching interest, 0 audit and risk interests, 2 general attendees; response 1 revision 2. Test IDs: '+ids.join(', ')+'\n';
+}catch(e){log.textContent+='ERROR '+e.message+'\n'}finally{run.disabled=false}};
+</script></html>
