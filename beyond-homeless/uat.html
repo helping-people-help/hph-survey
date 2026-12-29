@@ -228,6 +228,17 @@ footer.f{max-width:760px;margin:auto;padding:0 16px 110px;color:var(--mute);font
 :root{--control:light-dark(#777777,#888888);scroll-padding-block-end:100px}
 .scale label,.ch,textarea,input[type=text],input[type=email],.btn.ghost{border-color:var(--control)}
 .ch input,.consent input{accent-color:var(--ink)}
+
+/* BH-04 targeted accessibility remediation: retain full-width landing and remove fixed overlay at zoom/small viewports. */
+main.welcome-main{max-width:none;margin:0;padding:0}
+@media (max-width:600px), (max-height:550px){
+  html,:root{scroll-padding-block-end:16px}
+  main:not(.welcome-main){padding-bottom:24px}
+  nav.bar{position:static;inset:auto;z-index:auto}
+  nav.bar .w{flex-wrap:wrap;gap:10px;align-items:stretch}
+  nav.bar .btn{min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+  nav.bar .btn svg{flex:none}
+}
 </style>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -624,14 +635,14 @@ function GearArt() {
   </svg></div>`;
 }
 
-function WelcomeScreen({ survey, onStart }) {
+function WelcomeScreen({ survey, onStart, hRef }) {
   return html`<div class="screen">
     <section class="hero"><div class="w">
       <div>
         <p class="series">${survey.host} Webinar: ${survey.title}</p>
         <p class="meta">${survey.label}${survey.date ? " · " + survey.date : ""}
           ${!survey.date && !PROD ? html`<span class="tbc">Date to be confirmed</span>` : null}</p>
-        <h1>Where will AI take your organization next?</h1>
+        <h1 tabIndex="-1" ref=${hRef}>Where will AI take your organization next?</h1>
         <p>Thank you for joining today's conversation about artificial intelligence. We'd love to hear what you found valuable, what questions remain and how we can continue supporting you.</p>
         <p>Your feedback will help shape future learning opportunities and resources for nonprofit and mission-driven organizations.</p>
         <button class="go" onClick=${onStart}>Share Your Feedback <${Icon} n="arrow" /></button>
@@ -904,7 +915,7 @@ function SurveyApp() {
     ${SHOW_TOOLBAR ? html`<${ReviewModeToolbar} surveyKey=${surveyKey} setSurveyKey=${setSurveyKey} onReset=${() => reset()} onSample=${() => { setSt(s => SAMPLE(s)); setErrors({}); }} fail=${fail} setFail=${setFail} />` : null}
     <${Header} />
     <div class="sr" aria-live="polite" role="status">${announce}</div>
-    ${screen === "welcome" ? html`<${WelcomeScreen} survey=${survey} onStart=${() => setScreen("experience")} />`
+    ${screen === "welcome" ? html`<main class="welcome-main"><${WelcomeScreen} survey=${survey} hRef=${hRef} onStart=${() => setScreen("experience")} /></main>`
     : screen === "done" ? html`<main><${CompletionScreen} st=${st} survey=${survey} result=${result} payload=${payload} hRef=${hRef} onChange=${() => { setSubErr(null); setScreen("engagement"); }} onRestart=${() => reset()} /></main>`
     : html`<${React.Fragment}>
         <main>
