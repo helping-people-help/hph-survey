@@ -720,7 +720,7 @@ function EngagementSelectionScreen({ st, set, survey, errors }) {
   const onEmail = k => v => set({ emails: { ...st.emails, [k]: v } });
   return html`<div>
     ${survey.opportunities.map(k => html`<${EngagementOpportunityCard} key=${k} k=${k} value=${st.engage[k]}
-      onChange=${v => set({ engage: { ...st.engage, [k]: v } })}
+      onChange=${v => set({ engage: { ...st.engage, [k]: v }, ...(v === "no" ? { emails: { ...st.emails, [k]: "" } } : {}) })}
       email=${st.emails[k] || ""} onEmail=${onEmail(k)} error=${errors["email-" + k]} />`)}
     <ul class="privacy" aria-label="How your information is used">${CONFIG.privacy.map((p, i) => html`<li key=${i}>${p}</li>`)}</ul>
   </div>`;
