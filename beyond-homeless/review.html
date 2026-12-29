@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Beyond Homeless | HPH webinar feedback</title>
+<title>HPH webinar feedback</title>
 <link rel="icon" href="https://helping-people-help.github.io/hph-survey/favicon.ico?v=hph-gear-1" sizes="16x16 32x32 48x48" type="image/x-icon"><link rel="icon" href="https://helping-people-help.github.io/hph-survey/brand/hph-gear-32.png?v=hph-gear-1" sizes="32x32" type="image/png"><link rel="apple-touch-icon" href="https://helping-people-help.github.io/hph-survey/brand/hph-gear-180.png?v=hph-gear-1" sizes="180x180">
-<meta name="claude:search" content="Mobile-first HPH survey for Beyond Homeless; feedback, AI readiness and optional service-specific consulting follow-up.">
+<meta name="claude:search" content="Mobile-first HPH webinar feedback, AI readiness and optional service-specific follow-up.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:ital,wght@0,400;0,700;0,900;1,900&display=swap">
 <style>
@@ -246,18 +246,17 @@ const CONFIG = {
     // Provisional tokens sampled from the supplied logo. Not confirmed brand values.
     tokens: { gold: "#CCB00D", ink: "#141414", font: "Lato" }
   },
-  series: "Beyond Homeless Webinar",
   sponsor: null,                    // e.g. { name: "…", logo: "data:image/png;base64,…" } — hidden when null
   consent: { version: "bh-email-optin-2026-12" },   // recorded with any email a respondent shares
   privacy: [
     "Survey feedback will be used to evaluate and improve future programming.",
     "If you share your email, it will be used only to follow up about the service you shared it for.",
     "Responses will not be publicly displayed.",
-    "Aggregate, non-identifying feedback may be shared with Beyond Homeless, subject to approved data-handling arrangements."
+    "Aggregate, non-identifying feedback may be shared with the webinar host, subject to approved data-handling arrangements."
   ],
   limits: { short: 600, other: 200, email: 254 },
   surveys: {
-    "beyond-homeless": { surveyId: "HPH-BH-SURVEY", webinarId: "HPH-AI-BH", version: "1.0.0", label: "Webinar", title: "AI-Powered Impact: Your Roadmap to the Future", date: "January 27, 2027 · Noon–1 PM PT", opportunities: ["audit", "risk", "consulting"] }
+    "beyond-homeless": { surveyId: "HPH-BH-SURVEY", webinarId: "HPH-AI-BH", version: "1.1.0", host: "Beyond Homeless", label: "Webinar", title: "AI-Powered Impact: Your Roadmap to the Future", date: "January 27, 2027 · Noon–1 PM PT", opportunities: ["officeHours", "audit", "risk"] }
   },
   scales: {
     value: ["Not valuable","Slightly valuable","Moderately valuable","Very valuable","Extremely valuable"],
@@ -357,36 +356,35 @@ const CONFIG = {
     },
     "short": "AI Risk Assessment"
   },
-  "consulting": {
-    "icon": "chat",
-    "kicker": "AI Strategy, Training & Implementation",
-    "title": "Turn your ideas into practical next steps",
-    "body": [
-      "Every organization is at a different place in its AI adoption. Helping People Help can work with your team to explore practical uses, build staff skills, develop an AI roadmap or implement solutions that fit your mission and capacity.",
-      "If you have a specific challenge in mind or would simply like to discuss what's possible, we'd love to hear from you."
+  "officeHours": {
+  "icon": "chat",
+  "kicker": "Pro Bono Coaching Session",
+  "title": "Get practical answers to all your questions",
+  "body": [
+    "Bring your questions, ideas, and organizational challenges to a free, short, and interactive office hours session designed to answer any lingering questions, or explore any other needs you may have, whether they’re related to AI, fundraising, boards, wellness, or anything else. All sessions are completely free and offered to changemakers as part of our Founder & CEO’s work in the world."
+  ],
+  "legend": "Your interest in a Pro Bono Coaching Session",
+  "options": [
+    [
+      "yes",
+      "Yes, I'd like a Pro Bono Coaching Session."
     ],
-    "legend": "Your interest in additional AI support",
-    "options": [
-      [
-        "yes",
-        "Yes, I'd like to discuss potential support for my organization."
-      ],
-      [
-        "more",
-        "I'd like to learn more about the available services."
-      ],
-      [
-        "no",
-        "Not at this time."
-      ]
+    [
+      "more",
+      "I'd like more information."
     ],
-    "followUp": {
-      "text": "Share your email or schedule an introductory call with Darian Rodriguez Heyman.",
-      "linkLabel": "Schedule a 30-minute conversation",
-      "url": "https://calendly.com/helpingpeoplehelp/30min"
-    },
-    "short": "AI Strategy, Training & Implementation"
-  }
+    [
+      "no",
+      "Not at this time."
+    ]
+  ],
+  "followUp": {
+    "text": "Share your email or schedule a free 20-minute coaching session with Darian Rodriguez Heyman.",
+    "linkLabel": "Schedule a free 20-minute coaching session",
+    "url": "https://calendly.com/helpingpeoplehelp/pro-bono-coaching-session"
+  },
+  "short": "Pro Bono Coaching Session"
+}
 },
   // Deterministic, rule-based. Not a validated diagnostic. Shown only when readinessSnapshot is true.
   readiness: [
@@ -404,7 +402,7 @@ const CONFIG = {
 };
 const PROD = CONFIG.environment === "production";
 const SHOW_TOOLBAR = !PROD && CONFIG.showReviewToolbar;
-const FOLLOW_SERVICES = ["audit", "risk", "consulting"];
+const FOLLOW_SERVICES = ["officeHours", "audit", "risk"];
 
 /* ===================== Validation & logic ===================== */
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -623,7 +621,7 @@ function WelcomeScreen({ survey, onStart }) {
   return html`<div class="screen">
     <section class="hero"><div class="w">
       <div>
-        <p class="series">${CONFIG.series}: ${survey.title}</p>
+        <p class="series">${survey.host} Webinar: ${survey.title}</p>
         <p class="meta">${survey.label}${survey.date ? " · " + survey.date : ""}
           ${!survey.date && !PROD ? html`<span class="tbc">Date to be confirmed</span>` : null}</p>
         <h1>Where will AI take your organization next?</h1>
@@ -715,12 +713,29 @@ function EngagementOpportunityCard({ k, value, onChange, email, onEmail, error }
   </article>`;
 }
 
+// Share an email across positively selected services until the recipient edits another field.
+function emailPatch(st, k, v, survey) {
+  const emails = { ...st.emails, [k]: v };
+  const emailEdited = { ...st.emailEdited, [k]: true };
+  survey.opportunities.forEach(other => {
+    if (other !== k && isInterested(st.engage[other]) && !emailEdited[other]) emails[other] = v;
+  });
+  return { emails, emailEdited };
+}
+function interestPatch(st, k, v, survey) {
+  const engage = { ...st.engage, [k]: v }, emails = { ...st.emails }, emailEdited = { ...st.emailEdited };
+  if (!isInterested(v)) { emails[k] = ""; emailEdited[k] = false; }
+  else if (!isInterested(st.engage[k]) && !emailEdited[k]) {
+    const other = survey.opportunities.find(s => s !== k && isInterested(engage[s]) && emails[s]?.trim());
+    emails[k] = other ? emails[other] : "";
+  }
+  return { engage, emails, emailEdited };
+}
 function EngagementSelectionScreen({ st, set, survey, errors }) {
-  // Each service's email is explicitly supplied to preserve service-specific consent.
-  const onEmail = k => v => set({ emails: { ...st.emails, [k]: v } });
+  const onEmail = k => v => set(emailPatch(st, k, v, survey));
   return html`<div>
     ${survey.opportunities.map(k => html`<${EngagementOpportunityCard} key=${k} k=${k} value=${st.engage[k]}
-      onChange=${v => set({ engage: { ...st.engage, [k]: v }, ...(v === "no" ? { emails: { ...st.emails, [k]: "" } } : {}) })}
+      onChange=${v => set(interestPatch(st, k, v, survey))}
       email=${st.emails[k] || ""} onEmail=${onEmail(k)} error=${errors["email-" + k]} />`)}
     <ul class="privacy" aria-label="How your information is used">${CONFIG.privacy.map((p, i) => html`<li key=${i}>${p}</li>`)}</ul>
   </div>`;
@@ -779,7 +794,7 @@ function SurveyNavigation({ onBack, onNext, nextLabel, busy, showBack, final }) 
 const fresh = key => {
   const s = SESSION.get(key);
   return { value: 0, relevance: 0, takeaway: "", improve: "", topics: "", adoption: "", confidence: 0, challenges: [], otherText: "",
-    engage: {}, emails: { audit: "", risk: "", consulting: "" },
+    engage: {}, emails: { officeHours: "", audit: "", risk: "" }, emailEdited: { officeHours: false, audit: false, risk: false },
     idem: s ? s.idem : uuid(), rev: s ? s.rev : 0 };
 };
 
@@ -788,8 +803,8 @@ const SAMPLE = base => ({ ...base, value: 4, relevance: 5, takeaway: "Starting w
   improve: "More time for questions and a few more real examples.",
   topics: "AI for grant writing and board conversations about AI policy.",
   adoption: "informal", confidence: 3, challenges: ["start", "training", "privacy", "other"], otherText: "Unclear policies from our state funder",
-  engage: { audit: "yes", risk: "more", consulting: "no" },
-  emails: { audit: "jordan@example.org", risk: "jordan@example.org", consulting: "" } });
+  engage: { officeHours: "yes", audit: "more", risk: "no" },
+  emails: { officeHours: "jordan@example.org", audit: "jordan@example.org", risk: "" }, emailEdited: { officeHours: true, audit: false, risk: false } });
 
 const keyFromHash = () => { const h = location.hash.slice(1); return CONFIG.surveys[h] ? h : Object.keys(CONFIG.surveys)[0]; };
 
