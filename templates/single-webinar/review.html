@@ -562,7 +562,7 @@ function Rating({ name, label, hint, options, value, onChange, error, required }
   return html`<fieldset aria-describedby=${error ? name + "-err" : undefined} aria-invalid=${error ? "true" : undefined}>
     <legend>${label}${required ? html`<span class="req">Required</span>` : null}</legend>
     ${hint ? html`<p class="hint">${hint}</p>` : null}
-    <div class=${"scale" + (error ? " bad" : "")} role="radiogroup" aria-label=${label}>
+    <div class=${"scale" + (error ? " bad" : "")} role="radiogroup" aria-label=${label} aria-required=${required ? "true" : undefined} aria-invalid=${error ? "true" : undefined} aria-describedby=${error ? name + "-err" : undefined}>
       ${options.map((t, i) => html`<label key=${i}>
         <input type="radio" name=${name} value=${i + 1} checked=${value === i + 1} onChange=${() => onChange(i + 1)} aria-label=${(i + 1) + " of 5: " + t} />
         <span class="n" aria-hidden="true">${i + 1}</span><span aria-hidden="true">${t}</span>
@@ -686,7 +686,7 @@ function OrganizationQuestions({ st, set, errors }) {
       </div>
       ${st.challenges.includes("other") ? html`<div class="reveal fld">
         <label for="otherText">Please describe the other challenge</label>
-        <input type="text" id="otherText" maxLength=${CONFIG.limits.other} value=${st.otherText} onChange=${e => set({ otherText: e.target.value })} aria-invalid=${errors.otherText ? "true" : "false"} aria-describedby="otherText-err" />
+        <input type="text" id="otherText" maxLength=${CONFIG.limits.other} value=${st.otherText} onChange=${e => set({ otherText: e.target.value })} aria-invalid=${errors.otherText ? "true" : "false"} aria-describedby=${errors.otherText ? "otherText-err" : undefined} />
         <${Err} id="otherText-err" msg=${errors.otherText} />
       </div>` : null}
     </fieldset>
@@ -841,6 +841,7 @@ function SurveyApp() {
   const firstRender = useRef(true);
 
   const set = patch => {
+    if (Object.keys(errors).length) setAnnounce("");
     setSt(s => ({ ...s, ...patch }));
     setErrors(e => {
       if (!Object.keys(e).length) return e;
@@ -861,7 +862,16 @@ function SurveyApp() {
   useEffect(() => { const h = () => { const k = keyFromHash(); setSurveyKeyRaw(k); reset(k, false); }; addEventListener("hashchange", h); return () => removeEventListener("hashchange", h); }, []);
   useEffect(() => {
     if (firstRender.current) { firstRender.current = false; return; }
-    if (hRef.current) hRef.current.focus({ preventScroll: true });
+    setAnnounce("");
+    if (hRef.current) {
+      hRef.current.focus({ preventScroll: true });
+      // At short or narrow viewports, the header/progress can be taller than the viewport.
+      // Scroll the focused heading into view rather than forcing the document to the top.
+      if (matchMedia("(max-width:600px), (max-height:550px)").matches) {
+        hRef.current.scrollIntoView({ block: "center", behavior: "instant" });
+        return;
+      }
+    }
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [screen]);
 
