@@ -875,6 +875,33 @@ function SurveyApp() {
     window.scrollTo({ top: 0, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [screen]);
 
+
+  // Retain the active step heading after responsive reflow. Never steal focus,
+  // scroll on ordinary navigation, or move the page when another control is active.
+  useEffect(() => {
+    let frame = 0;
+    const onResize = () => {
+      if (frame) cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const heading = hRef.current;
+        if (!heading || document.activeElement !== heading) return;
+        const rect = heading.getBoundingClientRect();
+        const viewport = window.visualViewport;
+        const top = viewport ? viewport.offsetTop : 0;
+        const bottom = top + (viewport ? viewport.height : window.innerHeight);
+        if (rect.top < top || rect.bottom > bottom) heading.scrollIntoView({block: "center", behavior: "instant"});
+      });
+    };
+    window.addEventListener("resize", onResize);
+    window.visualViewport?.addEventListener("resize", onResize);
+    return () => {
+      if (frame) cancelAnimationFrame(frame);
+      window.removeEventListener("resize", onResize);
+      window.visualViewport?.removeEventListener("resize", onResize);
+    };
+  }, []);
+
   const flow = ["experience", "organization", "engagement"];
   const labels = { experience: "Your experience", organization: "Your organization", engagement: "Next steps" };
   const idx = flow.indexOf(screen);
